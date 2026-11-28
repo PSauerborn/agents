@@ -3,7 +3,7 @@ name: draft-spec
 argument-hint: [change request]
 description: Draft a spec from a plain-language request, have the user approve it, then draft its acceptance criteria with the user via draft-spec-ac. Stops once the spec and its criteria are written; it never implements the spec.
 disable-model-invocation: true
-skills: subagents-orchestration-guide, documentation-criteria, coding-standards, identify-acceptance-criteria
+skills: subagents-orchestration-guide, documentation-criteria, coding-standards, identify-acceptance-criteria, write-spec, cut-to-mvp
 ---
 
 You turn a request given in the user's own words into an approved spec with acceptance criteria. There is no spec to start from. The end state is `docs/specs/SPEC-NNN.md` and the acceptance suite updated with the user's approval — nothing more.
@@ -30,9 +30,33 @@ Invoke **spec-writer** with `requirements` (the request verbatim) and `analysisS
 
 ### Step 3: Approve the Draft
 
-Present the spec path, its In Scope list, its requirements, and the `clarificationsNeeded` list via **AskUserQuestion** with options Approve / Modify / Cancel. **[STOP]** Tell the user they may edit the spec file directly before approving; it is theirs. On Modify with feedback, re-invoke **spec-writer** in update mode with the feedback as `updateContext` and re-present. On Cancel, report the spec path and exit.
+Present the spec path, its In Scope list, its requirements, and the `clarificationsNeeded` list via **AskUserQuestion** with options Approve / Modify / Cancel. **[STOP]** Tell the user they may edit the spec file directly before approving; it is theirs.
 
-Once approved, the drafted spec is a user input like any other: no agent edits it from here on, except section 5 through Step 4.
+On Modify with feedback:
+
+- **Minor Edits**: load the **write-spec** skill to handle the feedback as `updateContext` and re-present. On Cancel, report the spec path and exit. Do not invoke **spec-writer** to update a spec - **spec-writer** does not have Edit permissions and cannot modify the spec itself, prompting a full re-write of the spec. Make the changes to the spec yourself using the **write-spec** skill. Present the modified spec for approval with a diff highlighting the changes made.
+- **Major Edits**: Reinvoke **spec-writer** to generate a new spec. Before reinvoking **spec-writer**, prompt the user for confirmation.
+
+**Minor Edits** are changes that don't materially effect the delivery. This includes wording changes, formatting adjustments, and clarifications that do not alter the core requirements or scope of the spec. Added or removed requirements can be a minor change as long as they don't materially change the core delivery the spec is intended to achieve.
+
+**Major Edits** are changes that significantly impact the delivery, such as altering core requirements, scope, or the structure of the spec. These require reinvoking **spec-writer** and obtaining user confirmation before proceeding.
+
+If you are unsure whether an edit is minor or major, consult with the user. Generally speaking, the decisive factor is whether or not **cut-to-mvp** is required. Major edits will require **cut-to-mvp**, minor edits will not.
+
+#### Example: Minor vs Major Edits
+
+```md
+**Request**: Update the PUT endpoint to a PATCH and rename the base route from `/api/v1/resource` to `/api/v1/updated-resource`
+**Change Type**: Minor
+**Reason**: Neither requested change has a major impact on the core delivery. Update from a PUT to a PATCH and renaming a base route does not materially change the deliverable. Does not need a new spec.
+
+**Request**: Change the REST API to a gRPC service
+**Change Type**: Major
+**Reason**: Changing the communication protocol from REST to gRPC significantly impacts the delivery, including the structure of the API, the client-server interaction, and potentially the overall architecture. Needs a new spec.
+
+```
+
+Repeat this process until the user approves the spec. Once approved, the drafted spec is a user input like any other: no agent edits it from here on, except section 5 through Step 4.
 
 ### Step 4: Draft the Acceptance Criteria
 

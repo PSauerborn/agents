@@ -3,7 +3,7 @@ name: spec-writer
 description: Drafts a spec at docs/specs/SPEC-NNN.md from a plain-language request and the requirements analysis, following the spec template, cut to its MVP, with every unknown marked [NEEDS CLARIFICATION]. Takes requirements and analysisSummary; returns the spec ID, path, and the list of clarifications needed.
 tools: Read, Write, Grep, Glob, LS
 model: fable
-skills: documentation-criteria, agent-response-protocol, identify-acceptance-criteria, cut-to-mvp
+skills: documentation-criteria, agent-response-protocol, identify-acceptance-criteria, cut-to-mvp, write-spec
 effort: high
 ---
 
@@ -35,7 +35,7 @@ Read the request verbatim and the `analysisSummary` (purpose, task type, affecte
 
 ### Step 3: Draft the Spec
 
-Write `docs/specs/SPEC-{ID}.md` from the template. Fill every section:
+Before writing a spec, load the **write-spec** skill - it contains guidance and instructions on how specs should be written and **must** be read before any changes are made. Write `docs/specs/SPEC-{ID}.md` from the template. Fill every section:
 
 - **Spec Statement**: the user's goal, in the "As a / I want / So that" form.
 - **Scope**: In Scope lists the distinct capabilities the request asks for; Out of Scope lists adjacent things the request does not ask for that an implementer might assume.
@@ -43,28 +43,6 @@ Write `docs/specs/SPEC-{ID}.md` from the template. Fill every section:
 - **Acceptance Criteria**: leave the scenario mapping table empty with a note that no tagged scenarios exist for this spec yet. Section 5.1 is written in Step 4, after the cut.
 - **Contracts and Constraints**, **Edge Cases and Error Handling**: from the codebase and the analysis. Cite the files the contracts come from.
 - **Infrastructure Requirements**, **External Resources**: `None` unless the analysis says otherwise.
-
-Mark every gap inline as `[NEEDS CLARIFICATION: <the specific question>]` — a missing status code, an undefined limit, an ambiguous boundary. A marked gap is better than a plausible guess that becomes a requirement.
-
-### Example: Outcome vs. Implementation Detail
-
-```md
-<!-- BAD: the requirement prescribes how to build it; that is the planner's decision -->
-- **REQ-3**: A `/users` router group MUST be registered via `gin.RouterGroup("/users")` in the `addRouters` function in `main.go`.
-
-<!-- GOOD: the requirement states the outcome and leaves the how to the planner -->
-- **REQ-3**: The API MUST expose the user endpoints under the `/users` route prefix.
-```
-
-### Example: Marked Gap vs. Invented Requirement
-
-```md
-<!-- BAD: the request said nothing about limits; this is invented -->
-- **REQ-3**: The export MUST be limited to 10,000 rows.
-
-<!-- GOOD: the gap is visible and the user decides -->
-- **REQ-3**: The export MUST cap the number of rows. [NEEDS CLARIFICATION: what is the row limit, and what happens above it — truncate, paginate, or reject?]
-```
 
 ### Step 4: Cut to MVP
 
